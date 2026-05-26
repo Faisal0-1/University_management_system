@@ -1,0 +1,499 @@
+{
+	"info": {
+		"_postman_id": "893c5d6c-f232-498c-8c01-f2f2113264ab",
+		"name": "University Admission Management System API",
+		"description": "Integration testing endpoints for candidates registration, login, JWT authorization, application filing, status tracking, and intake scheduling.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Authentication",
+			"item": [
+				{
+					"name": "Candidate Registration",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"full_name\": \"Alice Vance\",\n    \"email\": \"alice@gmail.com\",\n    \"password\": \"candidate123\",\n    \"role\": \"candidate\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/register",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"register"
+							]
+						},
+						"description": "Registers a new user inside the database. The 'role' field is optional and defaults to 'candidate'. In development, you can set it to 'admin' to register an administrator."
+					},
+					"response": []
+				},
+				{
+					"name": "User Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const responseJson = pm.response.json();",
+									"if (responseJson.token) {",
+									"    pm.environment.set(\"token\", responseJson.token);",
+									"    pm.collectionVariables.set(\"token\", responseJson.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"candidate@gmail.com\",\n    \"password\": \"candidate123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Authenticates credentials and returns user metadata along with a secure JWT signature. The test script automatically saves the token to variables."
+					},
+					"response": []
+				},
+				{
+					"name": "Admin Login",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"exec": [
+									"const responseJson = pm.response.json();",
+									"if (responseJson.token) {",
+									"    pm.environment.set(\"token\", responseJson.token);",
+									"    pm.collectionVariables.set(\"token\", responseJson.token);",
+									"}"
+								],
+								"type": "text/javascript"
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@university.edu\",\n    \"password\": \"admin123\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/auth/login",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Authenticates the seeded Administrator and captures their token to enable admin restricted CRUD routes."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Candidate Applications",
+			"item": [
+				{
+					"name": "Submit Application",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"program\": \"Software Engineering\",\n    \"faculty\": \"Faculty of Engineering and Technology\",\n    \"academic_level\": \"Undergraduate\",\n    \"statement\": \"I want to join the Software Engineering program because I am deeply interested in high-scale systems, modular code architecture, and web development. I believe that studying at your esteemed university will provide me with the tools to solve complex real-world software challenges.\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/applications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"applications"
+							]
+						},
+						"description": "Submits a new admission application on behalf of the logged-in candidate."
+					},
+					"response": []
+				},
+				{
+					"name": "Get My Applications",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/applications/my",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"applications",
+								"my"
+							]
+						},
+						"description": "Retrieves the list of all applications submitted by the currently logged-in candidate."
+					},
+					"response": []
+				},
+				{
+					"name": "Track Single Application by ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/applications/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"applications",
+								"1"
+							]
+						},
+						"description": "Fetches high-fidelity details about a single application. If the logged in user is a candidate, they must own the application. If they are an admin, they can view any application."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin Applications Management",
+			"item": [
+				{
+					"name": "Get All Applications",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/applications",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"applications"
+							]
+						},
+						"description": "Admin only. Returns all applications submitted to the university along with applicant names and emails."
+					},
+					"response": []
+				},
+				{
+					"name": "Approve / Reject Application Status",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"status\": \"Approved\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/applications/1/status",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"applications",
+								"1",
+								"status"
+							]
+						},
+						"description": "Admin only. Approves or rejects a candidate's application. Valid statuses are: 'Pending', 'Approved', 'Rejected'."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Application",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/applications/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"applications",
+								"1"
+							]
+						},
+						"description": "Admin only. Permanently deletes an application record from the database."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Admin Intakes CRUD",
+			"item": [
+				{
+					"name": "Get All Intakes",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/intakes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"intakes"
+							]
+						},
+						"description": "Fetches the list of all configured academic intakes. Accessible to both authenticated candidates and administrators."
+					},
+					"response": []
+				},
+				{
+					"name": "Create Intake",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"intake_name\": \"Summer Intensive Intake\",\n    \"year\": 2026,\n    \"deadline\": \"2026-06-15\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/intakes",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"intakes"
+							]
+						},
+						"description": "Admin only. Configures a new academic intake."
+					},
+					"response": []
+				},
+				{
+					"name": "Update Intake by ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"intake_name\": \"Summer Intensive Intake (Extended)\",\n    \"year\": 2026,\n    \"deadline\": \"2026-06-25\"\n}"
+						},
+						"url": {
+							"raw": "{{base_url}}/intakes/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"intakes",
+								"1"
+							]
+						},
+						"description": "Admin only. Modifies the dates or description of an existing academic intake period."
+					},
+					"response": []
+				},
+				{
+					"name": "Delete Intake by ID",
+					"request": {
+						"auth": {
+							"type": "bearer",
+							"bearer": [
+								{
+									"key": "token",
+									"value": "{{token}}",
+									"type": "string"
+								}
+							]
+						},
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{base_url}}/intakes/1",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"intakes",
+								"1"
+							]
+						},
+						"description": "Admin only. Removes an academic intake period from the configuration parameters."
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:5001/api",
+			"type": "string"
+		},
+		{
+			"key": "token",
+			"value": "",
+			"type": "string"
+		}
+	]
+}
